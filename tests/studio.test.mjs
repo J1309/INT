@@ -5,121 +5,112 @@ import path from "node:path";
 
 const rootDir = process.cwd();
 
-test("commercial catalog contains all 19 real spots with valid YouTube IDs and HD posters", () => {
-  const source = fs.readFileSync(path.join(rootDir, "src/data/commercials.ts"), "utf8");
-  const youtubeIds = [...source.matchAll(/youtubeId:\s*"([^"]+)"/g)].map((m) => m[1]);
-  const featuredMatches = [...source.matchAll(/featured:\s*true/g)];
-
-  assert.equal(youtubeIds.length, 19, "Expected exactly 19 real commercial spots");
-  assert.equal(new Set(youtubeIds).size, 19, "All YouTube IDs must be unique");
-  assert.equal(featuredMatches.length, 6, "Expected 6 curated flagship spots");
-
-  for (const id of youtubeIds) {
-    assert.match(id, /^[A-Za-z0-9_-]{11}$/, `Invalid YouTube ID: ${id}`);
-  }
-});
-
-test("codebase contains zero template leftovers (Lumenis, Lorem ipsum, BananaWave, dock captions)", () => {
+function collectSrcFiles(extRegex = /\.(ts|tsx|css)$/) {
   const srcRoot = path.join(rootDir, "src");
   const files = [];
-
   function walk(dir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const full = path.join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (/\.(ts|tsx|css)$/.test(entry.name)) files.push(full);
+      else if (extRegex.test(entry.name)) files.push(full);
     }
   }
-
   walk(srcRoot);
-  for (const file of files) {
+  return files;
+}
+
+test("blueprints catalog has 6 featured dossiers with local webp assets on disk", () => {
+  const source = fs.readFileSync(path.join(rootDir, "src/data/blueprints.ts"), "utf8");
+  const featuredMatches = [...source.matchAll(/featured:\s*true/g)];
+  const imageMatches = [...source.matchAll(/imageUrl:\s*"([^"]+)"/g)].map((m) => m[1]);
+
+  assert.equal(featuredMatches.length, 6, "Expected 6 featured blueprints on the picture rail");
+  assert.equal(imageMatches.length, 6, "Expected 6 blueprint image references");
+
+  for (const imgPath of imageMatches) {
+    const abs = path.join(rootDir, "public", imgPath.replace(/^\//, ""));
+    assert.equal(fs.existsSync(abs), true, `Missing local blueprint asset: ${imgPath}`);
+  }
+});
+
+test("codebase contains zero aivideos.co or template leftovers", () => {
+  const banned = [
+    "aivideos",
+    "lumenis",
+    "rhode island",
+    "prores",
+    "calm act",
+    "lorem ipsum",
+    "bananawave",
+    "head of vibes",
+    "webflow stuff",
+  ];
+  for (const file of collectSrcFiles()) {
     const content = fs.readFileSync(file, "utf8").toLowerCase();
     const rel = path.relative(rootDir, file);
-    assert.equal(content.includes("lumenis"), false, `Found lumenis reference in ${rel}`);
-    assert.equal(content.includes("lorem ipsum"), false, `Found Lorem ipsum placeholder in ${rel}`);
-    assert.equal(content.includes("bananawave"), false, `Found BananaWave placeholder in ${rel}`);
-    assert.equal(content.includes("head of vibes"), false, `Found Head of Vibes placeholder in ${rel}`);
-    assert.equal(content.includes("webflow stuff"), false, `Found Webflow template link in ${rel}`);
-    assert.equal(
-      content.includes("move across the dock"),
-      false,
-      `Found inherited dock caption in ${rel}`
-    );
+    for (const token of banned) {
+      assert.equal(content.includes(token), false, `Found leftover "${token}" in ${rel}`);
+    }
+  }
+});
+
+test("zero CSS gradients appear anywhere in src/ (pure flat luxury palette)", () => {
+  for (const file of collectSrcFiles()) {
+    const content = fs.readFileSync(file, "utf8").toLowerCase();
+    const rel = path.relative(rootDir, file);
+    assert.equal(content.includes("linear-gradient("), false, `Found linear-gradient in ${rel}`);
+    assert.equal(content.includes("radial-gradient("), false, `Found radial-gradient in ${rel}`);
+    assert.equal(content.includes("conic-gradient("), false, `Found conic-gradient in ${rel}`);
   }
 });
 
 test("zero em-dashes or en-dashes appear anywhere in src/ copy and components", () => {
-  const srcRoot = path.join(rootDir, "src");
-  const files = [];
-
-  function walk(dir) {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (/\.(ts|tsx|css)$/.test(entry.name)) files.push(full);
-    }
-  }
-
-  walk(srcRoot);
-  for (const file of files) {
+  for (const file of collectSrcFiles()) {
     const content = fs.readFileSync(file, "utf8");
-    assert.equal(
-      content.includes("\u2014"),
-      false,
-      `Found banned em-dash in ${path.relative(rootDir, file)}`
-    );
-    assert.equal(
-      content.includes("\u2013"),
-      false,
-      `Found banned en-dash in ${path.relative(rootDir, file)}`
-    );
+    const rel = path.relative(rootDir, file);
+    assert.equal(content.includes("\u2014"), false, `Found banned em-dash in ${rel}`);
+    assert.equal(content.includes("\u2013"), false, `Found banned en-dash in ${rel}`);
   }
 });
 
 test("no window.addEventListener('scroll') anywhere in src/", () => {
-  const srcRoot = path.join(rootDir, "src");
-  const files = [];
-
-  function walk(dir) {
-    for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (/\.(ts|tsx)$/.test(entry.name)) files.push(full);
-    }
-  }
-
-  walk(srcRoot);
-  for (const file of files) {
+  for (const file of collectSrcFiles(/\.(ts|tsx)$/)) {
     const content = fs.readFileSync(file, "utf8");
+    const rel = path.relative(rootDir, file);
     assert.equal(
       /addEventListener\s*\(\s*["']scroll["']/.test(content),
       false,
-      `Banned scroll event listener in ${path.relative(rootDir, file)}`
+      `Banned scroll event listener in ${rel}`
     );
   }
 });
 
-test("estimator logic produces accurate turnaround and broadcast deliverables", async () => {
-  const { estimateProductionScope } = await import("../src/lib/estimator.ts");
+test("ROI engine produces accurate AED returns, payback month, and scope bundles", async () => {
+  const { calculateImplementationRoi, estimateImplementationScope } = await import(
+    "../src/lib/roi.ts"
+  );
 
-  const express = estimateProductionScope({
-    path: "express",
-    format: "social-ads",
-    runtime: "0:30",
-    multiAspectPack: false,
-    needsScripting: false,
+  const baseline = calculateImplementationRoi({
+    people: 4,
+    hoursPerPersonPerWeek: 5,
+    hourlyCostAed: 120,
+    savePercent: 30,
+    setupTier: "start",
+    monthlyOngoingAed: 300,
   });
-  assert.equal(express.turnaround, "48 hours");
-  assert.equal(express.broadcastReady, false);
 
-  const premier = estimateProductionScope({
-    path: "premier",
-    format: "tv-spot",
-    runtime: "0:30",
-    multiAspectPack: true,
-    needsScripting: true,
-  });
-  assert.equal(premier.turnaround, "5-10 business days");
-  assert.equal(premier.broadcastReady, true);
-  assert.equal(premier.aspectCount, 4);
+  assert.equal(baseline.annualHoursSaved, 312);
+  assert.equal(baseline.oneTimeSetupAed, 3500);
+  assert.equal(baseline.firstYearCostAed, 7100);
+  assert.equal(baseline.firstYearNetBenefitAed, 30340);
+  assert.equal(baseline.paybackMonths, 1.2);
+  assert.equal(baseline.monthlySeries.length, 12);
+  assert.equal(
+    baseline.monthlySeries.some((pt) => pt.isBreakEvenMonth),
+    true
+  );
+
+  const skillScope = estimateImplementationScope("skill-97");
+  assert.match(skillScope.priceLabel, /AED 97/);
+  assert.equal(skillScope.deliverables.length, 3);
 });

@@ -3,92 +3,92 @@
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
-  Broadcast,
-  Car,
-  ClosedCaptioning,
-  FilmStrip,
-  Gavel,
-  HouseLine,
-  Waveform,
-  Wrench,
+  Briefcase,
+  Buildings,
+  CheckCircle,
+  Cpu,
+  FlowArrow,
+  Package,
+  ShieldCheck,
+  UsersThree,
 } from "@phosphor-icons/react";
-import { PROOF_METRICS, type ProofMetric } from "@/data/studio";
+import { PROOF_METRICS, type ProofMetric } from "@/data/company";
 
-type TileGroup = "all" | "specs" | "industries";
+type TileGroup = "all" | "layers" | "industries";
 
-interface StudioTile {
+interface SystemTile {
   id: string;
   group: Exclude<TileGroup, "all">;
   label: string;
   metric: string;
   note: string;
-  icon: typeof Broadcast;
+  icon: typeof Cpu;
 }
 
-const STUDIO_TILES: StudioTile[] = [
+const SYSTEM_TILES: SystemTile[] = [
   {
-    id: "prores",
-    group: "specs",
-    label: "ProRes 422 HQ",
-    metric: "Broadcast master",
-    note: "Delivered ready for local television traffic desks, CTV networks, and agency post suites.",
-    icon: FilmStrip,
+    id: "context",
+    group: "layers",
+    label: "Company Context",
+    metric: "Layer 01 & 02",
+    note: "Give ChatGPT approved terminology, rate cards, and operating rules while keeping existing CRMs and accounting systems authoritative.",
+    icon: Cpu,
   },
   {
-    id: "calm",
-    group: "specs",
-    label: "CALM Act",
-    metric: "-24 LKFS mix",
-    note: "Full broadcast loudness compliance and sound design mixed by human audio engineers.",
-    icon: Waveform,
+    id: "skills",
+    group: "layers",
+    label: "Reusable Skills",
+    metric: "Portable SKILL.md",
+    note: "Turn proven weekly work into reusable Skill packages and repeatable multi-step workflows that never lock you into one chat window.",
+    icon: FlowArrow,
   },
   {
-    id: "uhd",
-    group: "specs",
-    label: "4K UHD",
-    metric: "23.976 / 29.97 fps",
-    note: "Crisp 4K masters plus simultaneous 9:16, 4:5, and 1:1 exports from one capture session.",
-    icon: Broadcast,
+    id: "governance",
+    group: "layers",
+    label: "Human Control",
+    metric: "Permissions & Gates",
+    note: "Preserve user permissions and source-system boundaries. Financial, legal, and client-facing outputs stay behind explicit human sign-off.",
+    icon: ShieldCheck,
   },
   {
-    id: "captions",
-    group: "specs",
-    label: "SCC Captions",
-    metric: "CEA-608 + SRT",
-    note: "Closed-caption sidecars for TV broadcast alongside burned-in social subtitle tracks.",
-    icon: ClosedCaptioning,
+    id: "testing",
+    group: "layers",
+    label: "Acceptance Tests",
+    metric: "Named Owner",
+    note: "Every implementation is verified against real business inputs and agreed pass criteria before handover to a named internal owner.",
+    icon: CheckCircle,
   },
   {
-    id: "legal",
+    id: "recruitment",
     group: "industries",
-    label: "Law Firms",
-    metric: "Regional TV & CTV",
-    note: "Story-driven personal injury and firm brand films that stand apart from generic injury ads.",
-    icon: Gavel,
+    label: "Recruitment",
+    metric: "21-Stage Proof",
+    note: "Flagship first-party vertical built inside Talent Bridge Dubai: sourcing pool grew from ~80 to 119 active candidates (+49%) with recruiter approval gates.",
+    icon: UsersThree,
   },
   {
-    id: "realestate",
+    id: "logistics",
     group: "industries",
-    label: "Real Estate",
-    metric: "Off-site tours",
-    note: "Room-to-room walkthroughs and listing campaigns without flying the agent to every property.",
-    icon: HouseLine,
+    label: "Cargo & Logistics",
+    metric: "Multilingual Quotes",
+    note: "Rate-card WhatsApp quotes, tracking replies, packing lists from photos, and restricted-item checks across English, Arabic, and Hinglish.",
+    icon: Package,
   },
   {
-    id: "trades",
+    id: "events",
     group: "industries",
-    label: "Home Trades",
-    metric: "HVAC & Plumbing",
-    note: "High-drama emergency spots and brand-owned animated characters built for local lead flow.",
-    icon: Wrench,
+    label: "Events & Sports",
+    metric: "Dubai & GCC",
+    note: "Client-brief proposals, supplier comparisons, sponsor ROI packs, and crew briefings translated into Hindi, Urdu, Tagalog, or Arabic.",
+    icon: Buildings,
   },
   {
-    id: "auto",
+    id: "advisory",
     group: "industries",
-    label: "Automotive",
-    metric: "Dealer pitch reels",
-    note: "Showroom, lot, and finance-office commercial variants swapped per monthly offer in 48 hours.",
-    icon: Car,
+    label: "PRO, Legal & Tax",
+    metric: "UAE SME Ops",
+    note: "Free-zone setup quotes, VAT document chasing, precedent first drafts, and Arabic-English working drafts with strict review boundaries.",
+    icon: Briefcase,
   },
 ];
 
@@ -103,7 +103,7 @@ function CountUpStat({ metric, active }: { metric: ProofMetric; active: boolean 
     }
     let raf = 0;
     const start = performance.now();
-    const dur = 1050;
+    const dur = 950;
     const tick = (now: number) => {
       const p = Math.min(1, (now - start) / dur);
       const eased = 1 - Math.pow(1 - p, 3);
@@ -122,7 +122,13 @@ function CountUpStat({ metric, active }: { metric: ProofMetric; active: boolean 
       >
         {metric.prefix ?? ""}
         {val}
-        <span className="inline-block ml-0.5 px-1.5 py-0.5 text-[18px] sm:text-[22px] bg-[#fffa8d] text-black align-baseline">
+        <span
+          className="inline-block ml-1 px-1.5 py-0.5 text-[16px] sm:text-[20px] align-baseline font-semibold"
+          style={{
+            backgroundColor: "var(--tokens--accent-soft)",
+            color: "var(--tokens--primary)",
+          }}
+        >
           {metric.suffix.trim()}
         </span>
       </div>
@@ -140,16 +146,13 @@ function CountUpStat({ metric, active }: { metric: ProofMetric; active: boolean 
 }
 
 /**
- * Aesthetic, kinetic redesign of "About the studio":
- * - Live cubic ease-out tabular telemetry strip
- * - Interactive filterable Broadcast Specs & Industries deck with pale-yellow
- *   bottom-up clip-path fill wipes and a live contextual studio note readout
+ * Kinetic Operating System Architecture & UAE Industry Matrix for iMPLEMENTAi.ae
  */
 export function AboutStudioSection() {
   const statsRef = useRef<HTMLDivElement>(null);
   const [statsVisible, setStatsVisible] = useState(false);
   const [group, setGroup] = useState<TileGroup>("all");
-  const [activeTileId, setActiveTileId] = useState<string>(STUDIO_TILES[0].id);
+  const [activeTileId, setActiveTileId] = useState<string>(SYSTEM_TILES[0].id);
 
   useEffect(() => {
     const el = statsRef.current;
@@ -168,38 +171,38 @@ export function AboutStudioSection() {
   }, []);
 
   const visibleTiles =
-    group === "all" ? STUDIO_TILES : STUDIO_TILES.filter((t) => t.group === group);
+    group === "all" ? SYSTEM_TILES : SYSTEM_TILES.filter((t) => t.group === group);
 
   const activeTile =
-    visibleTiles.find((t) => t.id === activeTileId) ?? visibleTiles[0] ?? STUDIO_TILES[0];
+    visibleTiles.find((t) => t.id === activeTileId) ?? visibleTiles[0] ?? SYSTEM_TILES[0];
 
   return (
     <section
-      id="about"
+      id="system"
       className="section-spacing"
       style={{ backgroundColor: "var(--tokens--background-base)" }}
     >
-      <div className="avco-container">
-        <div className="avco-rule mb-14" />
+      <div className="imp-container">
+        <div className="imp-rule mb-14" />
 
         <div className="flex flex-col gap-12">
           {/* Header with scrubbed SplitText headline + filter pills */}
           <div className="grid-title">
             <div className="grid-title-container">
-              <div className="paragraph-title">About the studio</div>
+              <div className="paragraph-title">The Operating Layer</div>
               <h2 className="h4-style split-scrub">
-                Production studio turning one two-minute scan into broadcast commercials at AI
-                speed.
+                Keep the systems that already work. Turn ChatGPT into your governed operating
+                layer.
               </h2>
             </div>
 
             <div className="flex flex-col sm:items-end gap-4">
               <p
-                className="m-0 text-[15px] sm:text-right max-w-[40ch]"
+                className="m-0 text-[15px] sm:text-right max-w-[42ch]"
                 style={{ color: "var(--tokens--text-secondary)" }}
               >
-                Human directors write, grade, and mix every spot in Rhode Island. AI removes the
-                six-week shoot-day bottleneck.
+                Your team can have ChatGPT seats and still repeat manual work every week. We
+                implement approved context, reusable Skills, and human approvals across Dubai SMEs.
               </p>
               <div
                 className="inline-flex p-1 border gap-1"
@@ -211,8 +214,8 @@ export function AboutStudioSection() {
                 {(
                   [
                     { id: "all", label: "All" },
-                    { id: "specs", label: "Broadcast Specs" },
-                    { id: "industries", label: "Industries" },
+                    { id: "layers", label: "Operating Layers" },
+                    { id: "industries", label: "UAE Verticals" },
                   ] as const
                 ).map((tab) => {
                   const selected = group === tab.id;
@@ -224,13 +227,13 @@ export function AboutStudioSection() {
                         setGroup(tab.id);
                         const first =
                           tab.id === "all"
-                            ? STUDIO_TILES[0]
-                            : STUDIO_TILES.find((t) => t.group === tab.id);
+                            ? SYSTEM_TILES[0]
+                            : SYSTEM_TILES.find((t) => t.group === tab.id);
                         if (first) setActiveTileId(first.id);
                       }}
-                      className="px-3.5 h-8 text-[12px] font-semibold uppercase tracking-[0.06em] transition-colors cursor-pointer border-0"
+                      className="btn-tactile px-3.5 h-8 text-[12px] font-semibold uppercase tracking-[0.06em] cursor-pointer border-0"
                       style={{
-                        backgroundColor: selected ? "var(--tokens--text-primary)" : "transparent",
+                        backgroundColor: selected ? "var(--tokens--primary)" : "transparent",
                         color: selected ? "var(--tokens--text-inverse)" : "var(--tokens--text-primary)",
                       }}
                     >
@@ -252,7 +255,7 @@ export function AboutStudioSection() {
             ))}
           </div>
 
-          {/* Kinetic Interactive Spec & Industry Grid */}
+          {/* Kinetic Interactive Operating Layer & Industry Grid */}
           <div className="about-kinetic-grid">
             {visibleTiles.map((tile) => {
               const Icon = tile.icon;
@@ -283,7 +286,7 @@ export function AboutStudioSection() {
                     >
                       {tile.label}
                     </span>
-                    <span className="about-tile-metric mt-1 block text-[12.5px] font-medium uppercase tracking-[0.08em]">
+                    <span className="about-tile-metric mt-1 block text-[12px] font-medium uppercase tracking-[0.08em] font-mono-meta">
                       {tile.metric}
                     </span>
                   </div>
@@ -292,7 +295,7 @@ export function AboutStudioSection() {
             })}
           </div>
 
-          {/* Live Contextual Studio Signal Bar */}
+          {/* Live Contextual Signal Bar */}
           <div
             className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 px-5 py-4 border"
             style={{
@@ -301,22 +304,19 @@ export function AboutStudioSection() {
             }}
           >
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className="px-2 py-0.5 bg-[#fffa8d] border border-black text-[11px] font-bold uppercase tracking-[0.12em] text-black">
+              <span className="px-2.5 py-0.5 bg-[#2b7fff] text-white text-[11px] font-bold uppercase tracking-[0.12em]">
                 {activeTile.label}
               </span>
-              <p
-                className="m-0 text-[14.5px]"
-                style={{ color: "var(--tokens--text-primary)" }}
-              >
+              <p className="m-0 text-[14.5px]" style={{ color: "var(--tokens--text-primary)" }}>
                 {activeTile.note}
               </p>
             </div>
             <a
-              href="#contact"
-              className="shrink-0 text-[12.5px] font-bold uppercase tracking-[0.1em] underline underline-offset-4 hover:opacity-70 transition-opacity"
-              style={{ color: "var(--tokens--text-primary)" }}
+              href="#roi"
+              className="shrink-0 text-[12px] font-bold uppercase tracking-[0.1em] underline underline-offset-4 hover:opacity-75 transition-opacity"
+              style={{ color: "var(--tokens--primary)" }}
             >
-              Request spec sheet
+              Calculate your ROI
             </a>
           </div>
         </div>

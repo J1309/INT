@@ -18,8 +18,8 @@ interface DockItem {
 
 const DOCK_ITEMS: DockItem[] = [
   {
-    id: "studio",
-    label: "STUDIO",
+    id: "home",
+    label: "HOME",
     target: "#top",
     icon: (
       <>
@@ -31,9 +31,9 @@ const DOCK_ITEMS: DockItem[] = [
     ),
   },
   {
-    id: "specs",
-    label: "SPECS",
-    target: "#about",
+    id: "system",
+    label: "SYSTEM",
+    target: "#system",
     icon: (
       <>
         <circle cx="3" cy="8" r="1.5" />
@@ -45,8 +45,8 @@ const DOCK_ITEMS: DockItem[] = [
   },
   {
     id: "work",
-    label: "WORK",
-    target: "#projects",
+    label: "PROOF",
+    target: "#work",
     icon: (
       <>
         <rect x="2" y="3" width="12" height="10" rx="1.5" />
@@ -55,20 +55,22 @@ const DOCK_ITEMS: DockItem[] = [
     ),
   },
   {
-    id: "services",
-    label: "SERVICES",
-    target: "#services",
+    id: "roi",
+    label: "ROI",
+    target: "#roi",
     icon: (
       <>
-        <circle cx="5.2" cy="6.2" r="2.7" />
-        <path d="m7.2 8.2 5.9 5.1M10.2 10.8l1.5-1.5M12 12.4l1.4-1.4" />
+        <path d="M2.5 12.5h11" />
+        <rect x="3.5" y="8" width="2.2" height="4.5" rx=".4" />
+        <rect x="7" y="5.5" width="2.2" height="7" rx=".4" />
+        <rect x="10.5" y="3" width="2.2" height="9.5" rx=".4" />
       </>
     ),
   },
   {
-    id: "scope",
-    label: "SCOPE",
-    target: "#contact",
+    id: "offers",
+    label: "OFFERS",
+    target: "#offers",
     icon: (
       <>
         <path d="M4 2.25h5.4L12 4.85v8.9H4z" />
@@ -81,9 +83,9 @@ const DOCK_ITEMS: DockItem[] = [
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /**
- * Bespoke top navigation dock for aivideos.co:
- * - Leftmost edge brand badge + centered spring-magnified Sable dock + rightmost Ink Spill switch
- * - 100% domain-native labels (STUDIO, SPECS, WORK, SERVICES, SCOPE) rendered directly in SSR/DOM
+ * Bespoke top navigation dock for iMPLEMENTAi.ae:
+ * - Leftmost edge wordmark badge + centered spring-magnified dock + rightmost Ink Spill switch
+ * - Domain-native labels (HOME, SYSTEM, PROOF, ROI, OFFERS) rendered directly in SSR/DOM
  */
 export function TopDockNavbar({ theme, onThemeChange }: TopDockNavbarProps) {
   const navRef = useRef<HTMLElement>(null);
@@ -276,24 +278,38 @@ export function TopDockNavbar({ theme, onThemeChange }: TopDockNavbarProps) {
 
   const handleNavigate = (item: DockItem) => {
     setActiveId(item.id);
-    const section = document.querySelector(item.target);
+    const section = document.querySelector<HTMLElement>(item.target);
     if (section) {
       const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      section.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth" });
+      const top = section.getBoundingClientRect().top + window.scrollY;
+      window.scrollTo({ top, behavior: prefersReduced ? "auto" : "smooth" });
     }
   };
 
   return (
-    <header role="banner" className="avco-top-nav-shell">
-      {/* Company logo pinned over the far leftmost edge of the website */}
-      <a href="#top" aria-label="aivideos.co home" className="avco-edge-brand">
-        aivideos.co
+    <header role="banner" className="imp-top-nav-shell">
+      {/* Brand logo pinned over the far leftmost edge */}
+      <a href="#top" aria-label="iMPLEMENTAi.ae home" className="imp-edge-brand">
+        <img
+          src="/images/implementai/logo.png"
+          alt="iMPLEMENTAi"
+          width={996}
+          height={150}
+          className="imp-logo-light h-[18px] sm:h-[20px] w-auto block"
+        />
+        <img
+          src="/images/implementai/logo-dark.png"
+          alt="iMPLEMENTAi"
+          width={996}
+          height={150}
+          className="imp-logo-dark h-[18px] sm:h-[20px] w-auto block"
+        />
       </a>
 
       {/* Centered spring-magnified navigation dock */}
-      <div className="avco-dock-center">
-        <div className="shader-frame avco-dock-frame">
-          <div className="animated-top-dock-component avco-dock-bar">
+      <div className="imp-dock-center">
+        <div className="shader-frame imp-dock-frame">
+          <div className="animated-top-dock-component imp-dock-bar">
             <nav
               ref={navRef}
               className="animated-top-dock__nav"

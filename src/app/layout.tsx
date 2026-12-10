@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { Agentation } from "agentation";
 import "./globals.css";
 
 const inter = localFont({
@@ -36,13 +37,13 @@ const tasaOrbiter = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "aivideos.co | Commercial-grade AI video production",
+  title: "iMPLEMENTAi.ae | ChatGPT Business Setup & Agentic AI Implementation in Dubai",
   description:
-    "Commercial-grade AI video production studio in Rhode Island. Scan once in two minutes for 4K broadcast TV spots, social ads, and brand films delivered in 5-10 business days.",
+    "Dubai AI implementation consultancy turning repeat weekly team work into governed ChatGPT workflows, reusable Skills, and durable FolderDesk operations for UAE SMEs.",
   openGraph: {
-    title: "aivideos.co | Commercial-grade AI video production",
+    title: "iMPLEMENTAi.ae | ChatGPT Business Setup & Agentic AI Implementation",
     description:
-      "Broadcast quality. AI-native production. On your timeline. 4K ProRes commercial video for ads, explainers, brand films, and campaigns at scale.",
+      "We turn ordinary ChatGPT into a governed agentic AI operating system around your company context, tools, rules, and approvals. Implementation from AED 3,500.",
     type: "website",
   },
 };
@@ -57,7 +58,10 @@ export default function RootLayout({
       lang="en"
       className={`${inter.variable} ${oswald.variable} ${tasaOrbiter.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        {children}
+        {process.env.NODE_ENV === "development" && <Agentation />}
+      </body>
     </html>
   );
 }

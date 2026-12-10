@@ -1,20 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import {
   ArrowLeft,
   ArrowRight,
   ArrowsLeftRight,
-  FilmStrip,
+  ArrowUpRight,
   Info,
   Pause,
   Play,
+  Stack,
 } from "@phosphor-icons/react";
-import { CommercialPoster } from "@/components/CommercialPoster";
-import { COMMERCIALS, FEATURED_COMMERCIALS, type CommercialSpot } from "@/data/commercials";
+import {
+  FEATURED_BLUEPRINTS,
+  UAE_INDUSTRIES,
+  WORKFLOW_PATTERNS,
+  type BlueprintItem,
+} from "@/data/blueprints";
 
 interface PictureRailGalleryProps {
-  onPlaySpot: (spot: CommercialSpot) => void;
+  onInspectBlueprint: (blueprint: BlueprintItem) => void;
   onOpenArchive: () => void;
 }
 
@@ -28,23 +34,25 @@ interface RailPhysicsNode {
   dragging: boolean;
 }
 
-const WIRE_LENGTHS = [72, 112, 84, 124, 78, 104];
+const WIRE_LENGTHS = [72, 108, 82, 118, 76, 100];
 
 /**
- * Picture Rail Gallery recreated for showcasing aivideos.co commercials one by one:
- * - Horizontal architectural picture rail with steel suspension wires and hooks
- * - Real pendulum physics (longer wires swing slower) driven via rAF on DOM refs
- * - Hover picture-lamp illumination + subtle wall dimming + 3D pointer tilt
- * - Drag any frame along the rail to bump neighboring frames into a gentle sway
- * - Click to play in CinemaLightbox, or flip the frame to inspect broadcast specs on the back
+ * Interactive Blueprint & Case Study Picture Rail Gallery for iMPLEMENTAi.ae:
+ * - Architectural obsidian-navy rail bar with twin suspension wires and hooks
+ * - Pendulum physics driven via rAF on DOM refs (longer wires swing slower)
+ * - Drag any framed blueprint to bump neighboring frames into a physical sway
+ * - Click to open BlueprintLightbox dossier, or flip to inspect evidence & scope limits
  */
-export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGalleryProps) {
-  const spots = FEATURED_COMMERCIALS;
+export function PictureRailGallery({
+  onInspectBlueprint,
+  onOpenArchive,
+}: PictureRailGalleryProps) {
+  const items = FEATURED_BLUEPRINTS;
   const railTrackRef = useRef<HTMLDivElement>(null);
   const frameRefs = useRef<(HTMLDivElement | null)[]>([]);
   const wireRefs = useRef<(HTMLDivElement | null)[]>([]);
   const physicsRef = useRef<RailPhysicsNode[]>(
-    spots.map((_, i) => ({
+    items.map((_, i) => ({
       x: 0,
       vx: 0,
       angle: 0,
@@ -73,11 +81,10 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
     moved: boolean;
   } | null>(null);
 
-  const activeSpot = spots[activeIndex];
+  const activeItem = items[activeIndex];
   const litIndex = hoveredIndex !== null ? hoveredIndex : activeIndex;
   const anyLit = hoveredIndex !== null;
 
-  // Track visibility of the Picture Rail section so auto-stepping runs only when in view
   useEffect(() => {
     const el = sectionRef.current;
     if (!el) return;
@@ -89,7 +96,6 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
     return () => io.disconnect();
   }, []);
 
-  // Pure horizontal centering on the rail track (never touches vertical page scroll)
   const centerCardOnRail = (index: number, instant = false) => {
     const track = railTrackRef.current;
     const slot = cardSlotRefs.current[index];
@@ -101,7 +107,6 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
     });
   };
 
-  // Auto-step one commercial into center, dwell for 2 seconds, then glide to the next
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced || !autoPlay || !isVisible || hoveredIndex !== null || flippedId !== null) {
@@ -111,7 +116,7 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
     const timer = window.setInterval(() => {
       if (dragStateRef.current) return;
       setActiveIndex((prev) => {
-        const next = (prev + 1) % spots.length;
+        const next = (prev + 1) % items.length;
         centerCardOnRail(next);
         const node = physicsRef.current[next];
         if (node) {
@@ -119,19 +124,17 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
         }
         return next;
       });
-    }, 2000);
+    }, 2400);
 
     return () => window.clearInterval(timer);
-  }, [autoPlay, isVisible, hoveredIndex, flippedId, spots.length]);
+  }, [autoPlay, isVisible, hoveredIndex, flippedId, items.length]);
 
-  // Center the initial spot once when first entering view
   useEffect(() => {
     if (!isVisible) return;
     centerCardOnRail(activeIndex, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isVisible]);
 
-  // Real-time pendulum + neighbor collision physics loop (runs only while visible)
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
@@ -156,14 +159,11 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
 
         for (let i = 0; i < nodes.length; i += 1) {
           const n = nodes[i];
-
-          // Pendulum restoring torque proportional to 1 / wireLength (longer wire = slower swing)
           const omegaSq = 12.5 / Math.max(50, n.wireLength);
           n.va += -omegaSq * n.angle;
           n.va *= 0.945;
           n.angle += n.va;
 
-          // Gentle spring returning dragged frames cleanly toward resting spacing on rail
           if (!n.dragging) {
             n.vx += -n.x * 0.032;
             n.vx *= 0.86;
@@ -171,7 +171,6 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
             n.va += -n.vx * 0.0045;
           }
 
-          // Clamp tiny values to zero so frames rest completely still
           if (Math.abs(n.angle) < 0.0004 && Math.abs(n.va) < 0.0004) {
             n.angle = 0;
             n.va = 0;
@@ -182,7 +181,6 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
           }
         }
 
-        // Neighboring bump collisions along the picture rail
         for (let i = 0; i < nodes.length - 1; i += 1) {
           const left = nodes[i];
           const right = nodes[i + 1];
@@ -196,7 +194,6 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
           }
         }
 
-        // Apply GPU transforms directly to DOM refs
         for (let i = 0; i < nodes.length; i += 1) {
           const n = nodes[i];
           const deg = Math.max(-9, Math.min(9, n.angle * (180 / Math.PI)));
@@ -221,8 +218,8 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
     };
   }, []);
 
-  const focusSpot = (nextIndex: number) => {
-    const wrapped = (nextIndex + spots.length) % spots.length;
+  const focusItem = (nextIndex: number) => {
+    const wrapped = (nextIndex + items.length) % items.length;
     setActiveIndex(wrapped);
     const node = physicsRef.current[wrapped];
     if (node) {
@@ -262,11 +259,10 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
       return;
     }
 
-    // Subtle 3D tilt toward pointer on hover
     const rect = event.currentTarget.getBoundingClientRect();
     const relX = (event.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
     const relY = (event.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
-    setTilt({ idx, rx: -relY * 6, ry: relX * 7 });
+    setTilt({ idx, rx: -relY * 5.5, ry: relX * 6.5 });
   };
 
   const handlePointerUp = (
@@ -283,98 +279,92 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
-    const spot = spots[idx];
-    if (wasClick && spot && flippedId !== spot.id) {
-      onPlaySpot(spot);
+    const item = items[idx];
+    if (wasClick && item && flippedId !== item.id) {
+      onInspectBlueprint(item);
     }
   };
 
   return (
     <section
-      id="projects"
+      id="work"
       ref={sectionRef}
       className="relative section-spacing border-t overflow-hidden rail-section"
       style={{ borderColor: "var(--tokens--border)" }}
     >
-      {/* Subtle gallery wall dimming when a picture lamp is lit on hover */}
+      {/* Flat gallery scrim when focusing a hanging blueprint */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
+        className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-300"
         style={{
-          background:
-            "radial-gradient(circle at 50% 42%, rgba(12, 12, 10, 0.06) 0%, rgba(12, 12, 10, 0.38) 100%)",
+          backgroundColor: "rgba(17, 18, 20, 0.14)",
           opacity: anyLit ? 1 : 0,
         }}
       />
 
       {/* Editorial header */}
-      <div className="avco-container relative z-20 mb-10">
+      <div className="imp-container relative z-20 mb-10">
         <div className="grid-title">
           <div className="grid-title-container">
-            <div className="paragraph-title">selected commercial reels</div>
+            <div className="paragraph-title">First-Party Proof &amp; Blueprints</div>
             <h2 className="h4-style split-scrub">
-              Hung on the gallery rail.
+              Hung on the studio rail.
               <br />
-              Built to air this week.
+              Tested on real operations.
             </h2>
           </div>
 
           <div className="flex flex-col gap-3 max-w-[46ch] lg:justify-self-end lg:items-end lg:text-right">
             <p className="m-0">
-              Drag any framed commercial along the rail to bump its neighbors, flip a frame to
-              read broadcast specs on the back, or click to watch the full spot.
+              Drag any framed blueprint along the rail to bump its neighbors, flip a frame to read
+              evidence boundaries on the back, or click to inspect the full architecture dossier.
             </p>
             <div
               className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[0.1em]"
               style={{ color: "var(--tokens--text-tertiary)" }}
             >
               <ArrowsLeftRight size={14} weight="bold" aria-hidden="true" />
-              <span>Drag frames along rail / Click to watch</span>
+              <span>Drag blueprints along rail / Click to inspect</span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Physical Architectural Picture Rail Bar */}
+      {/* Physical Architectural Rail Bar (Matte Charcoal + Sky Azure Hairline) */}
       <div className="relative z-20 w-full">
         <div
           aria-hidden="true"
-          className="relative w-full h-[14px] border-y border-black"
+          className="relative w-full h-[14px] border-y border-[#181a1e] bg-[#1c1f24]"
           style={{
-            background:
-              "linear-gradient(180deg, #2c2c28 0%, #141412 52%, #0a0a08 100%)",
-            boxShadow: "0 6px 18px rgba(0, 0, 0, 0.16)",
+            boxShadow: "0 6px 16px rgba(17, 18, 20, 0.12)",
           }}
         >
-          <div
-            className="absolute inset-x-0 top-[2px] h-[1px]"
-            style={{ backgroundColor: "rgba(255, 250, 141, 0.28)" }}
-          />
+          <div className="absolute inset-x-0 top-[2px] h-[2px] bg-[#5aa7ff]" />
         </div>
 
         {/* Hanging Frames Track */}
         <div
           ref={railTrackRef}
           role="region"
-          aria-label="Commercial video picture rail gallery"
-          className="relative flex items-start gap-7 sm:gap-10 overflow-x-auto px-[18vw] sm:px-[28vw] pb-12 pt-0 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          aria-label="iMPLEMENTAi case studies and operating blueprints rail gallery"
+          className="relative flex items-start gap-7 sm:gap-10 overflow-x-auto px-[16vw] sm:px-[26vw] pb-12 pt-0 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {spots.map((spot, idx) => {
+          {items.map((item, idx) => {
             const wireLength = WIRE_LENGTHS[idx % WIRE_LENGTHS.length];
             const isHovered = hoveredIndex === idx;
             const isActive = activeIndex === idx;
             const isLit = litIndex === idx;
-            const isFlipped = flippedId === spot.id;
+            const isFlipped = flippedId === item.id;
             const cardTilt = tilt && tilt.idx === idx ? tilt : null;
 
             return (
               <div
-                key={spot.id}
+                key={item.id}
                 ref={(el) => {
                   cardSlotRefs.current[idx] = el;
                 }}
                 className="relative flex-none snap-center flex flex-col items-center"
-                style={{ width: "clamp(285px, 28vw, 370px)" }}
+                style={{ width: "clamp(290px, 29vw, 385px)" }}
               >
                 {/* Sliding Rail Hook & Twin Steel Suspension Wires */}
                 <div
@@ -385,31 +375,17 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
                   className="relative w-full flex justify-between px-12 will-change-transform"
                   style={{ height: `${wireLength}px` }}
                 >
-                  {/* Left hook + steel wire */}
                   <div className="relative flex flex-col items-center">
-                    <span className="w-[10px] h-[10px] -mt-[6px] rounded-b-full bg-[#141412] border border-[#fffa8d]/50" />
-                    <span
-                      className="w-[1px] flex-1"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(20,20,20,0.65) 0%, rgba(20,20,20,0.28) 100%)",
-                      }}
-                    />
+                    <span className="w-[10px] h-[10px] -mt-[6px] rounded-b-full bg-[#1c1f24] border border-[#7cc4ff]" />
+                    <span className="w-[1px] flex-1 bg-[#181a1e]/35" />
                   </div>
-                  {/* Right hook + steel wire */}
                   <div className="relative flex flex-col items-center">
-                    <span className="w-[10px] h-[10px] -mt-[6px] rounded-b-full bg-[#141412] border border-[#fffa8d]/50" />
-                    <span
-                      className="w-[1px] flex-1"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(20,20,20,0.65) 0%, rgba(20,20,20,0.28) 100%)",
-                      }}
-                    />
+                    <span className="w-[10px] h-[10px] -mt-[6px] rounded-b-full bg-[#1c1f24] border border-[#7cc4ff]" />
+                    <span className="w-[1px] flex-1 bg-[#181a1e]/35" />
                   </div>
                 </div>
 
-                {/* Swinging Framed Print Container */}
+                {/* Swinging Framed Blueprint Container */}
                 <div
                   ref={(el) => {
                     frameRefs.current[idx] = el;
@@ -431,35 +407,24 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
                   className="relative w-full origin-top cursor-grab active:cursor-grabbing select-none will-change-transform"
                   style={{
                     zIndex: isHovered ? 30 : isActive ? 20 : 10,
-                    opacity: anyLit ? (isHovered ? 1 : 0.62) : isActive ? 1 : 0.78,
-                    transition: "opacity 320ms ease",
+                    opacity: anyLit ? (isHovered ? 1 : 0.68) : isActive ? 1 : 0.82,
+                    transition: "opacity 260ms ease",
                   }}
                 >
-                  {/* Warm Overhead Museum Picture Lamp (illuminates on active center dwell or hover) */}
+                  {/* Architectural Cobalt Lamp Bar (flat, crisp indicator) */}
                   <div
                     aria-hidden="true"
                     className="relative mx-auto flex flex-col items-center mb-1.5"
                   >
                     <div
-                      className="w-24 h-[5px] rounded-full transition-colors duration-300"
+                      className="w-24 h-[5px] rounded-full transition-colors duration-250"
                       style={{
-                        backgroundColor: isLit ? "#141412" : "#555550",
-                        boxShadow: isLit
-                          ? "0 10px 36px 8px rgba(255, 250, 141, 0.58)"
-                          : "none",
-                      }}
-                    />
-                    <div
-                      className="pointer-events-none absolute top-[5px] w-[92%] h-[120px] transition-opacity duration-400"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(255, 250, 141, 0.32) 0%, rgba(255, 250, 141, 0) 100%)",
-                        opacity: isLit ? 1 : 0,
+                        backgroundColor: isLit ? "#2b7fff" : "#7c94b8",
                       }}
                     />
                   </div>
 
-                  {/* 3D Flip + Tilt Gallery Frame */}
+                  {/* 3D Flip + Tilt Blueprint Frame */}
                   <div style={{ perspective: "1200px" }}>
                     <div
                       className="relative w-full transition-transform duration-500"
@@ -472,64 +437,58 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
                           : "rotateX(0deg) rotateY(0deg)",
                       }}
                     >
-                      {/* FRONT OF GALLERY FRAME */}
+                      {/* FRONT OF BLUEPRINT FRAME */}
                       <div
-                        className="relative w-full bg-[#141412] p-[10px] border border-black"
+                        className="relative w-full bg-[#1c1f24] p-[10px] border border-[#181a1e]"
                         style={{
                           backfaceVisibility: "hidden",
                           boxShadow: isHovered
-                            ? "0 30px 60px -18px rgba(0, 0, 0, 0.42)"
-                            : "0 16px 34px -14px rgba(0, 0, 0, 0.24)",
+                            ? "0 28px 54px -18px rgba(17, 18, 20, 0.34)"
+                            : "0 14px 30px -14px rgba(17, 18, 20, 0.2)",
                         }}
                       >
-                        {/* Museum Matting */}
                         <div className="rail-mat p-3.5 sm:p-4">
-                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-black border border-black/15">
-                            <CommercialPoster
-                              youtubeId={spot.youtubeId}
-                              posterUrl={spot.posterUrl}
-                              alt={`${spot.client}: ${spot.title}`}
-                              sizes="(max-width: 768px) 84vw, 340px"
-                              className="object-cover transition-transform duration-700"
+                          <div className="relative aspect-[16/10] w-full overflow-hidden bg-white border border-[#d8e4f5]">
+                            <Image
+                              src={item.imageUrl}
+                              alt={item.imageAlt}
+                              fill
+                              unoptimized
+                              sizes="(max-width: 768px) 84vw, 360px"
+                              className="object-contain p-2 transition-transform duration-500"
                             />
                             <button
                               type="button"
                               onPointerDown={(e) => e.stopPropagation()}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                onPlaySpot(spot);
+                                onInspectBlueprint(item);
                               }}
-                              aria-label={`Play commercial: ${spot.client} - ${spot.title}`}
-                              className="group absolute inset-0 flex items-center justify-center bg-black/25 hover:bg-black/40 transition-colors cursor-pointer"
+                              aria-label={`Inspect blueprint: ${item.client} - ${item.title}`}
+                              className="group absolute inset-0 flex items-end justify-end p-2.5 bg-transparent hover:bg-black/8 transition-colors cursor-pointer border-0"
                             >
                               <span
-                                className="w-12 h-12 rounded-full flex items-center justify-center border border-black transition-transform duration-300 group-hover:scale-110"
+                                className="inline-flex items-center gap-1.5 px-3 h-8 rounded-full border text-[11px] font-bold uppercase tracking-[0.08em] transition-transform duration-200 group-hover:scale-105"
                                 style={{
-                                  backgroundColor: isHovered ? "#fffa8d" : "#ffffff",
-                                  color: "#000000",
+                                  backgroundColor: isHovered ? "#2b7fff" : "#181a1e",
+                                  borderColor: isHovered ? "#2b7fff" : "#181a1e",
+                                  color: "#ffffff",
                                 }}
                               >
-                                <Play
-                                  size={18}
-                                  weight="fill"
-                                  className="translate-x-[1px]"
-                                  aria-hidden="true"
-                                />
+                                <span>Inspect</span>
+                                <ArrowUpRight size={13} weight="bold" aria-hidden="true" />
                               </span>
                             </button>
                           </div>
 
-                          {/* Gallery Placard Underneath Image */}
+                          {/* Placard Underneath Diagram */}
                           <div className="mt-3.5 flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               <p
-                                className="m-0 text-[11px] font-semibold uppercase tracking-[0.12em]"
-                                style={{
-                                  fontFamily: "var(--font-heading)",
-                                  color: "var(--tokens--text-tertiary)",
-                                }}
+                                className="m-0 text-[11px] font-bold uppercase tracking-[0.12em] font-mono-meta"
+                                style={{ color: "var(--tokens--primary)" }}
                               >
-                                ( {spot.categoryLabel} ) · {spot.duration}
+                                {item.code} · {item.metricBadge}
                               </p>
                               <h3
                                 className="mt-1 mb-0 text-[17px] font-semibold leading-snug truncate"
@@ -538,13 +497,13 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
                                   color: "var(--tokens--text-primary)",
                                 }}
                               >
-                                {spot.client}
+                                {item.client}
                               </h3>
                               <p
                                 className="mt-0.5 mb-0 text-[13px] truncate"
                                 style={{ color: "var(--tokens--text-secondary)" }}
                               >
-                                {spot.title}
+                                {item.title}
                               </p>
                             </div>
 
@@ -553,10 +512,10 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
                               onPointerDown={(e) => e.stopPropagation()}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                setFlippedId(spot.id);
+                                setFlippedId(item.id);
                               }}
-                              aria-label={`Inspect broadcast specs for ${spot.client}`}
-                              title="Flip frame for broadcast specs"
+                              aria-label={`Flip card for proof details: ${item.client}`}
+                              title="Flip for proof & scope boundary"
                               className="rail-icon-btn shrink-0 w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
                             >
                               <Info size={15} weight="bold" aria-hidden="true" />
@@ -565,9 +524,9 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
                         </div>
                       </div>
 
-                      {/* BACK OF GALLERY FRAME (Museum Label & Broadcast Spec Sheet) */}
+                      {/* BACK OF BLUEPRINT FRAME (Evidence & Scope Boundary Card) */}
                       <div
-                        className="absolute inset-0 bg-[#141412] p-[10px] border border-black"
+                        className="absolute inset-0 bg-[#1c1f24] p-[10px] border border-[#181a1e]"
                         style={{
                           backfaceVisibility: "hidden",
                           transform: "rotateY(180deg)",
@@ -576,54 +535,54 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
                         <div className="rail-mat h-full p-5 flex flex-col justify-between">
                           <div>
                             <div
-                              className="flex items-center justify-between gap-2 pb-3 border-b"
+                              className="flex items-center justify-between gap-2 pb-2.5 border-b"
                               style={{ borderColor: "var(--tokens--border)" }}
                             >
                               <span
-                                className="text-[11px] font-bold uppercase tracking-[0.14em]"
-                                style={{ color: "var(--tokens--text-primary)" }}
+                                className="text-[11px] font-bold uppercase tracking-[0.14em] font-mono-meta"
+                                style={{ color: "var(--tokens--primary)" }}
                               >
-                                Broadcast Spec
+                                {item.code} · Dossier
                               </span>
                               <span
-                                className="text-[11px] font-semibold uppercase"
+                                className="text-[11px] font-semibold uppercase font-mono-meta"
                                 style={{ color: "var(--tokens--text-tertiary)" }}
                               >
-                                {spot.duration}
+                                {item.metricBadge}
                               </span>
                             </div>
 
                             <h4
-                              className="mt-3 mb-1 text-[18px] font-semibold"
+                              className="mt-3 mb-1 text-[17px] font-semibold leading-snug"
                               style={{
                                 fontFamily: "var(--font-heading)",
                                 color: "var(--tokens--text-primary)",
                               }}
                             >
-                              {spot.client}: {spot.title}
+                              {item.title}
                             </h4>
                             <p
-                              className="mt-2 mb-0 text-[13.5px] leading-relaxed"
+                              className="mt-1.5 mb-0 text-[13px] leading-relaxed line-clamp-4"
                               style={{ color: "var(--tokens--text-secondary)" }}
                             >
-                              {spot.summary}
+                              {item.summary}
                             </p>
 
                             <div
-                              className="mt-4 pt-3 border-t"
+                              className="mt-3.5 pt-3 border-t"
                               style={{ borderColor: "var(--tokens--border)" }}
                             >
                               <span
-                                className="block text-[10.5px] font-bold uppercase tracking-[0.14em]"
+                                className="block text-[10px] font-bold uppercase tracking-[0.14em] font-mono-meta"
                                 style={{ color: "var(--tokens--text-tertiary)" }}
                               >
-                                Deliverables
+                                Deliverables &amp; Governance
                               </span>
                               <span
-                                className="mt-1 block text-[13px] font-semibold"
+                                className="mt-1 block text-[12.5px] font-semibold"
                                 style={{ color: "var(--tokens--text-primary)" }}
                               >
-                                {spot.deliverables}
+                                {item.deliverables}
                               </span>
                             </div>
                           </div>
@@ -634,11 +593,11 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
                           >
                             <button
                               type="button"
-                              onClick={() => onPlaySpot(spot)}
-                              className="inline-flex items-center gap-1.5 px-3.5 h-8 rounded-full bg-[#fffa8d] text-black border border-black text-[12px] font-semibold uppercase tracking-wide cursor-pointer hover:opacity-90"
+                              onClick={() => onInspectBlueprint(item)}
+                              className="btn-tactile inline-flex items-center gap-1.5 px-3.5 h-8 rounded-full bg-[#2b7fff] text-white border border-[#2b7fff] text-[11.5px] font-semibold uppercase tracking-wide cursor-pointer hover:bg-[#1a6ce8]"
                             >
-                              <Play size={12} weight="fill" aria-hidden="true" />
-                              <span>Watch Spot</span>
+                              <span>Open Dossier</span>
+                              <ArrowUpRight size={12} weight="bold" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
@@ -660,8 +619,8 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
         </div>
       </div>
 
-      {/* Bottom One-by-One Gallery Bench Controls */}
-      <div className="avco-container relative z-20 pt-2">
+      {/* Bottom Gallery Bench Controls */}
+      <div className="imp-container relative z-20 pt-2">
         <div
           className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t"
           style={{ borderColor: "var(--tokens--border)" }}
@@ -669,16 +628,16 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => focusSpot(activeIndex - 1)}
-              aria-label="Previous commercial"
+              onClick={() => focusItem(activeIndex - 1)}
+              aria-label="Previous blueprint"
               className="rail-icon-btn w-10 h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
             >
               <ArrowLeft size={16} weight="bold" />
             </button>
             <button
               type="button"
-              onClick={() => focusSpot(activeIndex + 1)}
-              aria-label="Next commercial"
+              onClick={() => focusItem(activeIndex + 1)}
+              aria-label="Next blueprint"
               className="rail-icon-btn w-10 h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
             >
               <ArrowRight size={16} weight="bold" />
@@ -688,36 +647,34 @@ export function PictureRailGallery({ onPlaySpot, onOpenArchive }: PictureRailGal
               onClick={() => setAutoPlay((v) => !v)}
               aria-label={autoPlay ? "Pause automatic gallery rail" : "Resume automatic gallery rail"}
               className="rail-icon-btn w-10 h-10 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
-              title={autoPlay ? "Pause auto-rail (2s dwell)" : "Resume auto-rail"}
+              title={autoPlay ? "Pause auto-rail" : "Resume auto-rail"}
             >
               {autoPlay ? <Pause size={15} weight="bold" /> : <Play size={15} weight="fill" />}
             </button>
             <div className="ml-2">
               <p
-                className="m-0 text-[12px] font-bold uppercase tracking-[0.1em]"
+                className="m-0 text-[12px] font-bold uppercase tracking-[0.1em] font-mono-meta"
                 style={{ color: "var(--tokens--text-primary)" }}
               >
-                {String(activeIndex + 1).padStart(2, "0")} / {String(spots.length).padStart(2, "0")} ·{" "}
-                {activeSpot.client}
+                {String(activeIndex + 1).padStart(2, "0")} / {String(items.length).padStart(2, "0")} ·{" "}
+                {activeItem.client}
               </p>
               <p className="m-0 text-[13px]" style={{ color: "var(--tokens--text-secondary)" }}>
-                {activeSpot.title}
+                {activeItem.title}
               </p>
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onOpenArchive}
-            className="avco-btn accent-yellow"
-          >
+          <button type="button" onClick={onOpenArchive} className="imp-btn accent-cobalt">
             <span className="button-text-holder">
-              <span className="button-text">Browse All {COMMERCIALS.length} Spots</span>
+              <span className="button-text">
+                Explore {WORKFLOW_PATTERNS.length} Workflows &amp; {UAE_INDUSTRIES.length} UAE Industries
+              </span>
               <span className="button-text" aria-hidden="true">
-                Browse All {COMMERCIALS.length} Spots
+                Explore {WORKFLOW_PATTERNS.length} Workflows &amp; {UAE_INDUSTRIES.length} UAE Industries
               </span>
             </span>
-            <FilmStrip size={17} weight="bold" aria-hidden="true" />
+            <Stack size={17} weight="bold" aria-hidden="true" />
           </button>
         </div>
       </div>

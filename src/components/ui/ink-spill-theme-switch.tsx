@@ -224,7 +224,7 @@ export function InkSpillThemeSwitch({ theme, onThemeChange }: InkSpillThemeSwitc
     const applyTheme = () => {
       document.documentElement.dataset.theme = next;
       try {
-        window.localStorage.setItem("avco-theme", next);
+        window.localStorage.setItem("implementai-theme", next);
       } catch {
         // Ignore storage restrictions
       }
@@ -314,12 +314,12 @@ export function InkSpillThemeSwitch({ theme, onThemeChange }: InkSpillThemeSwitc
       aria-pressed={isDark}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Spill light theme" : "Spill dark ink theme"}
-      className={`avco-theme-toggle ${spilling ? "is-spilling" : ""}`}
+      className={`imp-theme-toggle ${spilling ? "is-spilling" : ""}`}
     >
-      <span className="avco-ink-well" aria-hidden="true">
+      <span className="imp-ink-well" aria-hidden="true">
         <svg viewBox="0 0 24 24" className="w-[16px] h-[16px] overflow-visible">
           {isDark ? (
-            /* Warm sunlit ink drop for switching back to light paper */
+            /* Luminous sapphire sun icon for switching back to porcelain light mode */
             <g
               fill="none"
               stroke="currentColor"
@@ -327,7 +327,7 @@ export function InkSpillThemeSwitch({ theme, onThemeChange }: InkSpillThemeSwitc
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <circle cx="12" cy="12" r="4.2" fill="#fffa8d" stroke="currentColor" />
+              <circle cx="12" cy="12" r="4.2" fill="#7cc4ff" stroke="currentColor" />
               <line x1="12" y1="2.5" x2="12" y2="4.8" />
               <line x1="12" y1="19.2" x2="12" y2="21.5" />
               <line x1="2.5" y1="12" x2="4.8" y2="12" />
@@ -338,7 +338,7 @@ export function InkSpillThemeSwitch({ theme, onThemeChange }: InkSpillThemeSwitc
               <line x1="6.9" y1="17.1" x2="5.3" y2="18.7" />
             </g>
           ) : (
-            /* Organic dark calligraphy ink droplet for spilling dark mode */
+            /* Organic obsidian ink droplet for spilling dark mode */
             <g>
               <path
                 d="M12 2.8 C12 2.8 6.2 9.8 6.2 14.3 C6.2 17.7 8.8 20.5 12 20.5 C15.2 20.5 17.8 17.7 17.8 14.3 C17.8 9.8 12 2.8 12 2.8 Z"
@@ -347,7 +347,7 @@ export function InkSpillThemeSwitch({ theme, onThemeChange }: InkSpillThemeSwitc
               <path
                 d="M9.6 14.4 C9.6 16.1 10.6 17.4 12.1 17.6"
                 fill="none"
-                stroke="#fffa8d"
+                stroke="#7cc4ff"
                 strokeWidth="1.7"
                 strokeLinecap="round"
               />
@@ -355,7 +355,7 @@ export function InkSpillThemeSwitch({ theme, onThemeChange }: InkSpillThemeSwitc
           )}
         </svg>
       </span>
-      <span className="avco-theme-label">{isDark ? "LIGHT" : "INK"}</span>
+      <span className="imp-theme-label">{isDark ? "LIGHT" : "NIGHT"}</span>
     </button>
   );
 }
