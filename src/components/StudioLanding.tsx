@@ -177,23 +177,28 @@ export function StudioLanding() {
         }
       );
 
-      // 5. Repeating 4-layer giant wordmark scroll stagger
+      // 5. Repeating 4-layer giant wordmark scroll accordion unfold
       gsap.fromTo(
         ".logo-animation-half",
-        { y: 36, opacity: 0.25 },
+        { y: 72, opacity: 0.14 },
         {
           y: 0,
           opacity: 1,
-          stagger: 0.14,
+          stagger: 0.16,
           ease: "none",
           scrollTrigger: {
             trigger: ".logo-animation-holder",
-            start: "top 85%",
-            end: "top 25%",
-            scrub: true,
+            start: "top 92%",
+            end: "top 22%",
+            scrub: 0.5,
+            invalidateOnRefresh: true,
           },
         }
       );
+
+      document.fonts?.ready.then(() => {
+        ScrollTrigger.refresh();
+      });
     }, root);
 
     return () => {
@@ -421,19 +426,17 @@ export function StudioLanding() {
         {/* =======================================================
             REPEATING GIANT WORDMARK SPLIT + UNBOXED EVIDENCE SPOTLIGHT
             ======================================================= */}
-        <section className="review-atelier-section relative overflow-hidden section-spacing border-y">
-          {/* Minimal Dubai architectural photography backdrop (Jameel Arts Centre) */}
-          <img
-            src="/images/implementai/review-backdrop.jpg"
-            alt=""
-            aria-hidden="true"
-            loading="lazy"
-            className="review-atelier-photo pointer-events-none absolute inset-0 w-full h-full object-cover object-center z-0"
-          />
-          <div
-            aria-hidden="true"
-            className="review-atelier-veil pointer-events-none absolute inset-0 z-0"
-          />
+        <section className="review-atelier-section relative overflow-x-clip section-spacing border-y">
+          {/* Isolated overflow-hidden layer for photo so position: sticky works inside the section */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+            <img
+              src="/images/implementai/review-backdrop.jpg"
+              alt=""
+              loading="lazy"
+              className="review-atelier-photo w-full h-full object-cover object-center"
+            />
+            <div className="review-atelier-veil absolute inset-0" />
+          </div>
 
           <div className="imp-container-wide relative z-10">
             <div className="text-center">
