@@ -262,9 +262,9 @@ export function StudioLanding() {
                     outline={
                       theme === "dark" ? "rgba(248,250,252,0.45)" : "rgba(17,24,39,0.68)"
                     }
-                    colors={["#2b7fff", "#5aa7ff", "#8cc7ff", "#cde6ff"]}
+                    colors={["#2b7fff", "#67b7ff", "#f97316", "#ffb347"]}
                     brushSize={136}
-                    aberration={36}
+                    aberration={52}
                     spill={0.24}
                     linger={1.35}
                     swirl={1.15}
