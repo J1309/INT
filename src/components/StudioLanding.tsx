@@ -419,10 +419,58 @@ export function StudioLanding() {
         <MotionOffersShowcase onSelectScope={setSelectedScope} />
 
         {/* =======================================================
-            REPEATING GIANT WORDMARK SPLIT + EVIDENCE & TEAM GRID
+            REPEATING GIANT WORDMARK SPLIT + UNBOXED EVIDENCE SPOTLIGHT
             ======================================================= */}
-        <section className="section-spacing">
-          <div className="imp-container-wide">
+        <section className="review-atelier-section relative overflow-hidden section-spacing border-y">
+          {/* Custom architectural dot-matrix & precision orbital hairline backdrop (zero gradients) */}
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 w-full h-full z-0"
+            preserveAspectRatio="xMidYMid slice"
+            viewBox="0 0 1440 900"
+          >
+            <defs>
+              <pattern
+                id="imp-review-dots"
+                width="28"
+                height="28"
+                patternUnits="userSpaceOnUse"
+              >
+                <circle cx="2" cy="2" r="1.15" fill="var(--tokens--primary)" opacity="0.22" />
+              </pattern>
+            </defs>
+
+            {/* Tactile micro-dot architectural ground */}
+            <rect width="1440" height="900" fill="url(#imp-review-dots)" />
+
+            {/* Subtle asymmetric editorial vertical & horizontal framing hairlines */}
+            <line x1="96" y1="0" x2="96" y2="900" stroke="var(--tokens--primary)" strokeWidth="1" opacity="0.14" />
+            <line x1="1344" y1="0" x2="1344" y2="900" stroke="var(--tokens--primary)" strokeWidth="1" opacity="0.14" />
+            <line x1="0" y1="530" x2="1440" y2="530" stroke="var(--tokens--primary)" strokeWidth="1" opacity="0.1" />
+
+            {/* Concentric precision gallery arcs centered behind the pull-quote */}
+            <g fill="none" stroke="var(--tokens--primary)">
+              <circle cx="720" cy="530" r="245" strokeWidth="1" opacity="0.18" />
+              <circle cx="720" cy="530" r="365" strokeWidth="1" strokeDasharray="5 9" opacity="0.2" />
+              <circle cx="720" cy="530" r="490" strokeWidth="1" opacity="0.11" />
+              <circle cx="720" cy="530" r="640" strokeWidth="1" strokeDasharray="2 12" opacity="0.12" />
+            </g>
+
+            {/* Cardinal architectural registration ticks */}
+            <g stroke="var(--tokens--primary)" strokeWidth="1.25" opacity="0.34">
+              <path d="M96 44 v16 M88 52 h16" />
+              <path d="M1344 44 v16 M1336 52 h16" />
+              <path d="M96 840 v16 M88 848 h16" />
+              <path d="M1344 840 v16 M1336 848 h16" />
+            </g>
+
+            {/* Quiet solid geometric accent dots on the outer orbit */}
+            <circle cx="355" cy="530" r="3.5" fill="var(--tokens--primary)" opacity="0.38" />
+            <circle cx="1085" cy="530" r="3.5" fill="var(--tokens--primary)" opacity="0.38" />
+            <circle cx="720" cy="165" r="3" fill="var(--tokens--accent)" opacity="0.4" />
+          </svg>
+
+          <div className="imp-container-wide relative z-10">
             <div className="text-center">
               <p className="paragraph-title m-0">Proof Before Promises</p>
             </div>

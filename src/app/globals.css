@@ -1079,6 +1079,15 @@ html[data-theme="dark"] .cobalt-dot {
   height: clamp(48px, 7.8vw, 116px);
 }
 
+.review-atelier-section {
+  background-color: var(--tokens--surface);
+  border-color: var(--tokens--border);
+}
+
+.review-atelier-section .logo-animation-full {
+  background-color: transparent;
+}
+
 .logo-animation-full {
   width: 100%;
   display: flex;
