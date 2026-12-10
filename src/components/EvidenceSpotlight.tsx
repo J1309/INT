@@ -61,42 +61,6 @@ export function EvidenceSpotlight() {
       onMouseLeave={() => setHovered(false)}
       className="relative z-10 mx-auto max-w-[920px] pt-8 sm:pt-12 pb-4 px-2 sm:px-6 text-center"
     >
-      {/* Top hairline counter + live dwell stroke */}
-      <div className="flex items-center justify-center gap-4 mb-8">
-        <span
-          className="font-mono-meta text-[11.5px] font-bold uppercase tracking-[0.18em]"
-          style={{ color: "var(--tokens--primary)" }}
-        >
-          {String(index + 1).padStart(2, "0")} / {String(EVIDENCE_CARDS.length).padStart(2, "0")}
-        </span>
-        <span
-          className="relative block w-28 sm:w-40 h-[1.5px] overflow-hidden"
-          style={{ backgroundColor: "var(--tokens--border)" }}
-          aria-hidden="true"
-        >
-          <motion.span
-            key={`${active.id}-${hovered ? "h" : "r"}-${inView ? "v" : "o"}`}
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{
-              duration: prefersReduced || hovered || !inView ? 0.2 : DWELL_MS / 1000,
-              ease: "linear",
-            }}
-            style={{
-              transformOrigin: "left center",
-              backgroundColor: "var(--tokens--primary)",
-            }}
-            className="block w-full h-full"
-          />
-        </span>
-        <span
-          className="font-mono-meta text-[11.5px] font-semibold uppercase tracking-[0.14em]"
-          style={{ color: "var(--tokens--text-tertiary)" }}
-        >
-          {active.sublabel}
-        </span>
-      </div>
-
       {/* Unboxed Pull-Quote & Minimal Attribution */}
       <div className="min-h-[240px] sm:min-h-[250px] flex flex-col justify-center">
         <AnimatePresence mode="wait" initial={false}>

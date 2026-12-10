@@ -1080,8 +1080,25 @@ html[data-theme="dark"] .cobalt-dot {
 }
 
 .review-atelier-section {
-  background-color: var(--tokens--surface);
+  background-color: var(--tokens--background-base);
   border-color: var(--tokens--border);
+}
+
+.review-atelier-photo {
+  opacity: 0.42;
+}
+
+.review-atelier-veil {
+  background-color: rgba(251, 253, 255, 0.56);
+}
+
+html[data-theme="dark"] .review-atelier-photo {
+  opacity: 0.16;
+  filter: grayscale(100%);
+}
+
+html[data-theme="dark"] .review-atelier-veil {
+  background-color: rgba(17, 18, 20, 0.72);
 }
 
 .review-atelier-section .logo-animation-full {
