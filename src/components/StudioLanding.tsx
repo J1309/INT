@@ -8,6 +8,7 @@ import { ArrowRight, ArrowUpRight } from "@phosphor-icons/react";
 import { AboutStudioSection } from "@/components/AboutStudioSection";
 import { BlueprintLightbox } from "@/components/BlueprintLightbox";
 import { Drawers, type DrawerKind } from "@/components/Drawers";
+import { EvidenceSpotlight } from "@/components/EvidenceSpotlight";
 import { MotionOffersShowcase } from "@/components/MotionOffersShowcase";
 import { PictureRailGallery } from "@/components/PictureRailGallery";
 import { RoiInstrumentSection } from "@/components/RoiInstrumentSection";
@@ -17,7 +18,6 @@ import { FluidType } from "@/components/ui/fluid-type";
 import type { ThemeMode } from "@/components/ui/ink-spill-theme-switch";
 import type { BlueprintItem } from "@/data/blueprints";
 import { CONTACT_CHANNELS } from "@/data/company";
-import { EVIDENCE_CARDS } from "@/data/offers";
 import type { ScopeOfferKey } from "@/lib/roi";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -60,7 +60,7 @@ export function StudioLanding() {
           gsap.set(introStageRef.current, { display: "none" });
         }
         gsap.set(".imp-top-nav-shell", { yPercent: 0, opacity: 1 });
-        gsap.set(".hero-fluid-stage, .animate-on-load, .partner-animate, .testimonial-item", {
+        gsap.set(".hero-fluid-stage, .animate-on-load, .partner-animate", {
           opacity: 1,
           y: 0,
         });
@@ -177,7 +177,7 @@ export function StudioLanding() {
         }
       );
 
-      // 5. Repeating 4-layer giant wordmark scroll stagger + proof cards rise
+      // 5. Repeating 4-layer giant wordmark scroll stagger
       gsap.fromTo(
         ".logo-animation-half",
         { y: 36, opacity: 0.25 },
@@ -191,23 +191,6 @@ export function StudioLanding() {
             start: "top 85%",
             end: "top 25%",
             scrub: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        ".testimonial-item",
-        { y: 40, opacity: 0 },
-        {
-          y: 0,
-          opacity: 1,
-          duration: 0.68,
-          stagger: 0.07,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: ".testimonial-holder",
-            start: "top 85%",
-            once: true,
           },
         }
       );
@@ -232,9 +215,9 @@ export function StudioLanding() {
         <div className="intro-cover-frame intro-preview-card">
           <div className="intro-cover-wipe" />
           <div className="intro-preview-body">
-            <div className="flex items-center justify-between w-full text-[11px] font-semibold uppercase tracking-[0.14em] text-[#4b5568]">
+            <div className="flex items-center justify-between w-full text-[11px] font-semibold tracking-[0.14em] text-[#4b5568]">
               <span>iMPLEMENTAi.ae</span>
-              <span>Dubai, UAE · Implementation from AED 3,500</span>
+              <span className="uppercase">Dubai, UAE · Implementation from AED 3,500</span>
             </div>
 
             <div className="my-auto py-8 flex flex-col items-center text-center">
@@ -274,7 +257,7 @@ export function StudioLanding() {
               <div className="logo-holder">
                 <div className="hero-fluid-stage">
                   <FluidType
-                    lines={["IMPLEMENTAI.AE"]}
+                    lines={["iMPLEMENTAi.ae"]}
                     surface={theme}
                     outline={
                       theme === "dark" ? "rgba(248,250,252,0.45)" : "rgba(17,24,39,0.68)"
@@ -459,36 +442,7 @@ export function StudioLanding() {
               </div>
             </div>
 
-            <div className="testimonial-holder">
-              {EVIDENCE_CARDS.map((card) => (
-                <article key={card.id} className="testimonial-item">
-                  <p
-                    className="m-0 text-[15px] leading-[1.55]"
-                    style={{ color: "var(--tokens--text-secondary)" }}
-                  >
-                    {card.quote}
-                  </p>
-
-                  <div className="testimonial-user-holder">
-                    <img
-                      src={card.thumb}
-                      alt={card.thumbAlt}
-                      loading="lazy"
-                      className="testimonial-user"
-                    />
-                    <div className="testimonial-content">
-                      <div className="paragraph-title text-[13.5px] text-left">{card.label}</div>
-                      <p
-                        className="m-0 text-[13px]"
-                        style={{ color: "var(--tokens--text-tertiary)" }}
-                      >
-                        {card.sublabel}
-                      </p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
+            <EvidenceSpotlight />
 
             <div className="mt-10 flex flex-wrap justify-center gap-3">
               <button

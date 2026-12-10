@@ -114,3 +114,15 @@ test("ROI engine produces accurate AED returns, payback month, and scope bundles
   assert.match(skillScope.priceLabel, /AED 97/);
   assert.equal(skillScope.deliverables.length, 3);
 });
+
+test("brand wordmark always uses iMPLEMENTAi casing (never all-caps IMPLEMENTAI)", () => {
+  for (const file of collectSrcFiles()) {
+    const content = fs.readFileSync(file, "utf8");
+    const rel = path.relative(rootDir, file);
+    assert.equal(
+      /\bIMPLEMENTAI\b/.test(content),
+      false,
+      `Found all-caps IMPLEMENTAI in ${rel}`
+    );
+  }
+});

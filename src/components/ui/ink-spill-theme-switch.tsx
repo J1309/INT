@@ -355,7 +355,6 @@ export function InkSpillThemeSwitch({ theme, onThemeChange }: InkSpillThemeSwitc
           )}
         </svg>
       </span>
-      <span className="imp-theme-label">{isDark ? "LIGHT" : "NIGHT"}</span>
     </button>
   );
 }

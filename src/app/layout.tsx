@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import { Agentation } from "agentation";
+import { SmoothCursor } from "@/components/ui/smooth-cursor";
 import "./globals.css";
 
 const inter = localFont({
@@ -59,6 +60,7 @@ export default function RootLayout({
       className={`${inter.variable} ${oswald.variable} ${tasaOrbiter.variable}`}
     >
       <body>
+        <SmoothCursor />
         {children}
         {process.env.NODE_ENV === "development" && <Agentation />}
       </body>

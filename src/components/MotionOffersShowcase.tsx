@@ -10,12 +10,8 @@ import {
   useSpring,
 } from "motion/react";
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
   Check,
-  Pause,
-  Play,
   Sparkle,
   WhatsappLogo,
 } from "@phosphor-icons/react";
@@ -65,7 +61,6 @@ export function MotionOffersShowcase({ onSelectScope }: MotionOffersShowcaseProp
 
   const [activeIdx, setActiveIdx] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [inView, setInView] = useState(false);
 
@@ -86,23 +81,18 @@ export function MotionOffersShowcase({ onSelectScope }: MotionOffersShowcaseProp
   }, []);
 
   useEffect(() => {
-    if (prefersReduced || paused || hovered || !inView) return;
+    if (prefersReduced || hovered || !inView) return;
     const id = window.setInterval(() => {
       setDirection(1);
       setActiveIdx((prev) => (prev + 1) % STICKY_OFFERS.length);
     }, CYCLE_MS);
     return () => window.clearInterval(id);
-  }, [prefersReduced, paused, hovered, inView]);
+  }, [prefersReduced, hovered, inView]);
 
   const selectOffer = (nextIdx: number) => {
     if (nextIdx === activeIdx) return;
     setDirection(nextIdx > activeIdx ? 1 : -1);
     setActiveIdx(nextIdx);
-  };
-
-  const stepOffer = (delta: number) => {
-    setDirection(delta >= 0 ? 1 : -1);
-    setActiveIdx((prev) => (prev + delta + STICKY_OFFERS.length) % STICKY_OFFERS.length);
   };
 
   const handleStageMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -138,7 +128,7 @@ export function MotionOffersShowcase({ onSelectScope }: MotionOffersShowcaseProp
     >
       <div className="imp-container">
         {/* Editorial Header */}
-        <div className="grid-title mb-10">
+        <div className="mb-10">
           <div className="grid-title-container">
             <div className="paragraph-title">Flagship Offers</div>
             <h2 className="h4-style split-scrub">
@@ -146,48 +136,6 @@ export function MotionOffersShowcase({ onSelectScope }: MotionOffersShowcaseProp
               <br />
               AI earns its place.
             </h2>
-          </div>
-
-          <div className="flex flex-col lg:items-end gap-3">
-            <p
-              className="m-0 max-w-[46ch] lg:text-right"
-              style={{ color: "var(--tokens--text-secondary)" }}
-            >
-              Select any stage below to explore its live workflow diagram, fixed pricing, and
-              deliverables. Zero software lock-in and OpenAI seats billed separately.
-            </p>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => stepOffer(-1)}
-                aria-label="Previous offer"
-                className="rail-icon-btn btn-tactile w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer"
-              >
-                <ArrowLeft size={15} weight="bold" />
-              </button>
-              <button
-                type="button"
-                onClick={() => stepOffer(1)}
-                aria-label="Next offer"
-                className="rail-icon-btn btn-tactile w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer"
-              >
-                <ArrowRight size={15} weight="bold" />
-              </button>
-              <button
-                type="button"
-                onClick={() => setPaused((p) => !p)}
-                aria-label={paused ? "Resume offer showcase auto-cycle" : "Pause offer showcase auto-cycle"}
-                className="rail-icon-btn btn-tactile w-9 h-9 rounded-full border flex items-center justify-center cursor-pointer"
-              >
-                {paused ? <Play size={14} weight="fill" /> : <Pause size={14} weight="bold" />}
-              </button>
-              <span
-                className="ml-1 font-mono-meta text-[12px] font-bold uppercase tracking-[0.12em]"
-                style={{ color: "var(--tokens--text-tertiary)" }}
-              >
-                0{activeIdx + 1} / 0{STICKY_OFFERS.length}
-              </span>
-            </div>
           </div>
         </div>
 
@@ -228,12 +176,12 @@ export function MotionOffersShowcase({ onSelectScope }: MotionOffersShowcaseProp
                   <div className="absolute inset-x-0 top-0 h-[3px] bg-transparent overflow-hidden">
                     {isActive && (
                       <motion.div
-                        key={`${offer.id}-${paused ? "p" : "r"}-${hovered ? "h" : "i"}`}
+                        key={`${offer.id}-${hovered ? "h" : "i"}`}
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
                         transition={{
                           duration:
-                            prefersReduced || paused || hovered || !inView
+                            prefersReduced || hovered || !inView
                               ? 0.22
                               : CYCLE_MS / 1000,
                           ease: "linear",
