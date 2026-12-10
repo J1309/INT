@@ -214,34 +214,19 @@ export function StudioLanding() {
       </a>
 
       {/* =======================================================
-          HERO-PREVIEW PRELOADER
+          HERO-PREVIEW PRELOADER (LOGO ONLY)
           ======================================================= */}
       <div ref={introStageRef} className="intro-cover-stage" aria-hidden="true">
         <div className="intro-cover-frame intro-preview-card">
           <div className="intro-cover-wipe" />
-          <div className="intro-preview-body">
-            <div className="flex items-center justify-between w-full text-[11px] font-semibold tracking-[0.14em] text-[#4b5568]">
-              <span>iMPLEMENTAi.ae</span>
-              <span className="uppercase">Dubai, UAE · Implementation from AED 3,500</span>
-            </div>
-
-            <div className="my-auto py-8 flex flex-col items-center text-center">
-              <img
-                src="/images/implementai/logo.png"
-                alt="iMPLEMENTAi"
-                width={996}
-                height={150}
-                className="w-[min(76vw,540px)] h-auto block"
-              />
-              <p className="mt-5 mb-0 text-[13px] font-semibold uppercase tracking-[0.16em] text-[#111827]">
-                ChatGPT Business Setup · Agentic AI Operations
-              </p>
-            </div>
-
-            <div className="flex items-center justify-between w-full text-[11px] font-semibold uppercase tracking-[0.12em] text-[#4b5568]">
-              <span>Custom Skills / ChatGPT Business / FolderDesk</span>
-              <span>Proof Before Promises</span>
-            </div>
+          <div className="intro-preview-body !justify-center !items-center">
+            <img
+              src="/images/implementai/logo.png"
+              alt="iMPLEMENTAi"
+              width={996}
+              height={150}
+              className="w-[min(72vw,480px)] h-auto block"
+            />
           </div>
           <div className="intro-cover-bar" />
         </div>

@@ -1085,20 +1085,20 @@ html[data-theme="dark"] .cobalt-dot {
 }
 
 .review-atelier-photo {
-  opacity: 0.42;
+  opacity: 0.92;
 }
 
 .review-atelier-veil {
-  background-color: rgba(251, 253, 255, 0.56);
+  background-color: rgba(251, 253, 255, 0.22);
 }
 
 html[data-theme="dark"] .review-atelier-photo {
-  opacity: 0.16;
+  opacity: 0.2;
   filter: grayscale(100%);
 }
 
 html[data-theme="dark"] .review-atelier-veil {
-  background-color: rgba(17, 18, 20, 0.72);
+  background-color: rgba(17, 18, 20, 0.78);
 }
 
 .review-atelier-section .logo-animation-full {
