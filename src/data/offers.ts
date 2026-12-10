@@ -153,15 +153,6 @@ export const EVIDENCE_CARDS: EvidenceCardItem[] = [
     thumbAlt: "In-house implemented ChatGPT operating architecture",
   },
   {
-    id: "proof-folderdesk",
-    quote:
-      "FolderDesk benchmark (27 Aug-4 Sep 2026): targeted routing and status tasks dropped from 92 seconds and 20 tool calls down to 18 seconds and 5 tool calls (80.4% faster).",
-    label: "80.4% Faster Routing",
-    sublabel: "FolderDesk Benchmark Proof",
-    thumb: "/images/implementai/folderdesk-light.webp",
-    thumbAlt: "FolderDesk light operating workspace diagram",
-  },
-  {
     id: "proof-governance",
     quote:
       "Keep the CRM, accounting, and file systems that already own the truth. Sensitive financial, legal, and client-facing actions stay behind explicit human review and approval.",
